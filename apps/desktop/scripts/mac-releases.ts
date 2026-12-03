@@ -30,8 +30,12 @@ export async function writeMacReleasesJson(
         throw new Error(`Expected exactly one macOS zip to generate releases.json for, found ${zips.length}`);
     }
 
-    // Encode spaces in the URL as Squirrel.Mac complains about bad JSON otherwise
-    const url = `${baseUrl}/update/macos/${path.basename(zips[0]).replaceAll(" ", "%20")}`;
+    const zipName = path.basename(zips[0]).replaceAll(" ", "%20");
+    const layout = process.env.ED_RELEASES_JSON_LAYOUT ?? "element-io";
+    const url =
+        layout === "github-flat"
+            ? `${baseUrl.replace(/\/$/, "")}/${zipName}`
+            : `${baseUrl}/update/macos/${zipName}`;
 
     const releases = {
         currentRelease: version,

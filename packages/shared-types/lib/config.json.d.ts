@@ -224,6 +224,11 @@ export interface DesktopConfigJson extends WebConfigJson {
     web_base_url?: string;
     update_base_url?: string;
     /**
+     * GitHub `owner/repo` to poll for desktop updates from GitHub Releases (flat release assets).
+     * When set, takes precedence over `update_base_url` for auto-update on Windows and macOS.
+     */
+    update_github_repo?: string;
+    /**
      * Configuration for experimental X.509-based identity verification.
      */
     x509?: {

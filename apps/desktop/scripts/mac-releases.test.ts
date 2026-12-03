@@ -34,7 +34,31 @@ describe("writeMacReleasesJson", () => {
     const readJson = async (name: string): Promise<unknown> =>
         JSON.parse(await fsp.readFile(path.join(outDir, name), "utf8"));
 
+    it("writes releases.json for github-flat layout", async () => {
+        const prev = process.env.ED_RELEASES_JSON_LAYOUT;
+        process.env.ED_RELEASES_JSON_LAYOUT = "github-flat";
+        try {
+            const result = build(Platform.MAC, "Element-1.12.36-universal-mac.zip");
+            const written = await writeMacReleasesJson(
+                result,
+                "1.12.36",
+                "https://github.com/MorfeiSYS/element-web/releases/download/v1.12.36",
+            );
+            expect(written).toEqual([path.join(outDir, "releases.json")]);
+            const url =
+                "https://github.com/MorfeiSYS/element-web/releases/download/v1.12.36/Element-1.12.36-universal-mac.zip";
+            expect(await readJson("releases.json")).toEqual({
+                currentRelease: "1.12.36",
+                releases: [{ version: "1.12.36", updateTo: { version: "1.12.36", url } }],
+            });
+        } finally {
+            if (prev === undefined) delete process.env.ED_RELEASES_JSON_LAYOUT;
+            else process.env.ED_RELEASES_JSON_LAYOUT = prev;
+        }
+    });
+
     it("writes releases.json pointing at the zip", async () => {
+        delete process.env.ED_RELEASES_JSON_LAYOUT;
         const result = build(
             Platform.MAC,
             "Element Nightly-2026111301-universal.dmg",

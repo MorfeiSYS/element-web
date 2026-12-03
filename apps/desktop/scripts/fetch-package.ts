@@ -17,7 +17,8 @@ import riotDesktopPackageJson from "../package.json" with { type: "json" };
 import { setPackageVersion } from "./set-version.ts";
 
 const PUB_KEY_URL = "https://packages.riot.im/element-release-key.asc";
-const PACKAGE_URL_PREFIX = "https://github.com/element-hq/element-web/releases/download/";
+const PACKAGE_URL_PREFIX =
+    process.env.ELEMENT_WEB_RELEASES_PREFIX ?? "https://github.com/MorfeiSYS/element-web/releases/download/";
 const DEVELOP_TGZ_URL = "https://develop.element.io/develop.tar.gz";
 const ASAR_PATH = "webapp.asar";
 

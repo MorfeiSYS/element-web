@@ -9,6 +9,11 @@ import { app, autoUpdater, ipcMain } from "electron";
 import fs from "node:fs/promises";
 import os from "node:os";
 
+import {
+    applyPendingGithubWindowsUpdate,
+    hasPendingGithubWindowsUpdate,
+    runGithubReleaseUpdates,
+} from "./github-release-update.js";
 import { getSquirrelExecutable } from "./squirrelhooks.js";
 import { _t } from "./language-helper.js";
 import { initialisePromise } from "./ipc.js";
@@ -21,6 +26,10 @@ function installUpdate(): void {
     // for some reason, quitAndInstall does not fire the
     // before-quit event, so we need to set the flag here.
     global.appQuitting = true;
+    if (hasPendingGithubWindowsUpdate()) {
+        void applyPendingGithubWindowsUpdate();
+        return;
+    }
     autoUpdater.quitAndInstall();
 }
 
@@ -209,3 +218,11 @@ autoUpdater.on("update-downloaded", (ev, releaseNotes, releaseName, releaseDate,
     latestUpdateDownloaded = { releaseNotes, releaseName, releaseDate, updateURL };
     global.mainWindow?.webContents.send("update-downloaded", latestUpdateDownloaded);
 });
+
+/**
+ * Starts polling GitHub Releases when `update_github_repo` is set in config.json.
+ */
+export async function startGithubReleaseUpdates(repo: string): Promise<void> {
+    if (!(await available())) return;
+    await runGithubReleaseUpdates(repo);
+}

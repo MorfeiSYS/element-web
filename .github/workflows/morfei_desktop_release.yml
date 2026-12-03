@@ -1,0 +1,67 @@
+name: Morfei Desktop Release
+
+on:
+    release:
+        types: [published]
+
+permissions:
+    contents: write
+
+jobs:
+    windows:
+        name: Stage Windows assets
+        runs-on: windows-latest
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: pnpm/action-setup@v4
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version-file: apps/desktop/.node-version
+                  cache: pnpm
+
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+
+            - name: Build web and desktop
+              run: pnpm --filter element-desktop build:github-release
+              env:
+                  VERSION: ${{ github.event.release.tag_name }}
+                  VARIANT_PATH: morfei/release/build.json
+
+            - name: Upload to release
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              run: |
+                  gh release upload "${{ github.event.release.tag_name }}" dist/github-release/* --clobber
+              working-directory: apps/desktop
+
+    linux:
+        name: Stage Linux assets
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: pnpm/action-setup@v4
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version-file: apps/desktop/.node-version
+                  cache: pnpm
+
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+
+            - name: Build web and desktop
+              run: pnpm --filter element-desktop build:github-release
+              env:
+                  VERSION: ${{ github.event.release.tag_name }}
+                  VARIANT_PATH: morfei/release/build.json
+
+            - name: Upload to release
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              run: |
+                  gh release upload "${{ github.event.release.tag_name }}" dist/github-release/* --clobber
+              working-directory: apps/desktop

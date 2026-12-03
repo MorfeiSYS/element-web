@@ -247,10 +247,12 @@ app.on("ready", async () => {
 
     if (!args.update) {
         console.log("Auto update disabled via command line flag");
+    } else if (config.update_github_repo) {
+        void updater.startGithubReleaseUpdates(config.update_github_repo);
     } else if (config.update_base_url) {
         void updater.start(config.update_base_url);
     } else {
-        console.log("No update_base_url is defined: auto update is disabled");
+        console.log("No update_github_repo or update_base_url is defined: auto update is disabled");
     }
 
     configureSpellChecker(session.defaultSession, {

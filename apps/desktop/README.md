@@ -111,6 +111,20 @@ pnpm run fetch --cfgdir myconfig
 The config dir for the official Element app is in `element.io`. If you use this,
 your app will auto-update itself using builds from element.io.
 
+## Morfei: GitHub Releases build and updates
+
+The `morfei/release` config enables updates from
+[MorfeiSYS/element-web releases](https://github.com/MorfeiSYS/element-web/releases) via `update_github_repo`.
+
+```sh
+cd apps/desktop
+pnpm run fetch --noverify --cfgdir morfei/release
+# from the repository root:
+pnpm build:desktop-release
+```
+
+Staged files: `apps/desktop/dist/github-release/` (nupkg, MSI, Setup.exe, `element-v*.tar.gz`, `manifest.json`).
+
 # Profiles
 
 To run multiple instances of the desktop app for different accounts, you can
