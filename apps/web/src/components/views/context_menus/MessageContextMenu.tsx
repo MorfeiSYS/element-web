@@ -71,6 +71,7 @@ import { type OpenForwardDialogPayload } from "../../../dispatcher/payloads/Open
 import { type OpenReportEventDialogPayload } from "../../../dispatcher/payloads/OpenReportEventDialogPayload";
 import { createMapSiteLinkFromEvent } from "../../../utils/location";
 import { getForwardableEvent } from "../../../events/forward/getForwardableEvent";
+import { MessageForwardSelectionStore } from "../../../stores/MessageForwardSelectionStore";
 import { getShareableLocationEvent } from "../../../events/location/getShareableLocationEvent";
 import { type ShowThreadPayload } from "../../../dispatcher/payloads/ShowThreadPayload";
 import { CardContext } from "../right_panel/context";
@@ -271,9 +272,40 @@ export default class MessageContextMenu extends React.Component<IProps, IState> 
     private onForwardClick = (forwardableEvent: MatrixEvent) => (): void => {
         dis.dispatch<OpenForwardDialogPayload>({
             action: Action.OpenForwardDialog,
-            event: forwardableEvent,
+            events: [forwardableEvent],
             permalinkCreator: this.props.permalinkCreator ?? null,
         });
+        this.props.onCloseDialog?.();
+        this.closeMenu();
+    };
+
+    private onSelectMessagesClick = (): void => {
+        const roomId = this.props.mxEvent.getRoomId();
+        if (!roomId) return;
+        MessageForwardSelectionStore.sharedInstance().enter(
+            roomId,
+            MatrixClientPeg.safeGet(),
+            this.props.mxEvent,
+        );
+        this.closeMenu();
+    };
+
+    private onForwardSelectionClick = (): void => {
+        const store = MessageForwardSelectionStore.sharedInstance();
+        const events = store.getSelectedEvents();
+        if (events.length === 0) return;
+        dis.dispatch<OpenForwardDialogPayload>({
+            action: Action.OpenForwardDialog,
+            events,
+            permalinkCreator: this.props.permalinkCreator ?? null,
+        });
+        store.clear();
+        this.props.onCloseDialog?.();
+        this.closeMenu();
+    };
+
+    private onCancelForwardSelectionClick = (): void => {
+        MessageForwardSelectionStore.sharedInstance().clear();
         this.closeMenu();
     };
 
@@ -466,16 +498,53 @@ export default class MessageContextMenu extends React.Component<IProps, IState> 
             );
         }
 
+        const selectionStore = MessageForwardSelectionStore.sharedInstance();
+        const selectionSnapshot = selectionStore.getSnapshot();
+        const messageRoomId = mxEvent.getRoomId();
+        const inForwardSelectionMode =
+            selectionSnapshot.active && messageRoomId && selectionSnapshot.roomId === messageRoomId;
+
         let forwardButton: JSX.Element | undefined;
+        let selectMessagesButton: JSX.Element | undefined;
+        let forwardSelectionButton: JSX.Element | undefined;
+        let cancelForwardSelectionButton: JSX.Element | undefined;
         const forwardableEvent = getForwardableEvent(mxEvent, cli);
         if (contentActionable && forwardableEvent) {
-            forwardButton = (
-                <IconizedContextMenuOption
-                    icon={<ForwardIcon />}
-                    label={_t("action|forward")}
-                    onClick={this.onForwardClick(forwardableEvent)}
-                />
-            );
+            if (inForwardSelectionMode) {
+                if (selectionSnapshot.selectedCount > 0) {
+                    forwardSelectionButton = (
+                        <IconizedContextMenuOption
+                            icon={<ForwardIcon />}
+                            label={_t("forward_selection|forward_count", {
+                                count: selectionSnapshot.selectedCount,
+                            })}
+                            onClick={this.onForwardSelectionClick}
+                        />
+                    );
+                }
+                cancelForwardSelectionButton = (
+                    <IconizedContextMenuOption
+                        icon={<DeleteIcon />}
+                        label={_t("forward_selection|cancel")}
+                        onClick={this.onCancelForwardSelectionClick}
+                    />
+                );
+            } else {
+                forwardButton = (
+                    <IconizedContextMenuOption
+                        icon={<ForwardIcon />}
+                        label={_t("action|forward")}
+                        onClick={this.onForwardClick(forwardableEvent)}
+                    />
+                );
+                selectMessagesButton = (
+                    <IconizedContextMenuOption
+                        icon={<CheckIcon />}
+                        label={_t("forward_selection|select_messages")}
+                        onClick={this.onSelectMessagesClick}
+                    />
+                );
+            }
         }
 
         // This is specifically not behind the developerMode flag to give people insight into the Matrix
@@ -726,6 +795,9 @@ export default class MessageContextMenu extends React.Component<IProps, IState> 
                 {viewInRoomButton}
                 {openInMapSiteButton}
                 {endPollButton}
+                {forwardSelectionButton}
+                {cancelForwardSelectionButton}
+                {selectMessagesButton}
                 {forwardButton}
                 {permalinkButton}
                 {reportEventButton}

@@ -96,7 +96,8 @@ describe("ForwardDialog", () => {
     });
     const defaultRooms = ["a", "A", "b"].map((name) => mkStubRoom(name, name, mockClient));
 
-    const mountForwardDialog = (message = defaultMessage, rooms = defaultRooms, stubSource = false) => {
+    const mountForwardDialog = (messages: MatrixEvent | MatrixEvent[] = defaultMessage, rooms = defaultRooms, stubSource = false) => {
+        const events = Array.isArray(messages) ? messages : [messages];
         mockClient.getVisibleRooms.mockReturnValue(rooms);
 
         const sourceRoomStub = mkStubRoom(sourceRoom, sourceRoom, mockClient);
@@ -111,7 +112,7 @@ describe("ForwardDialog", () => {
         const wrapper: RenderResult = render(
             <ForwardDialog
                 matrixClient={mockClient}
-                event={message}
+                events={events}
                 permalinkCreator={new RoomPermalinkCreator(undefined!, sourceRoom)}
                 onFinished={vi.fn()}
             />,
@@ -447,5 +448,28 @@ describe("ForwardDialog", () => {
 
             expect(mockClient.sendEvent).toHaveBeenCalledWith(roomId, pinDropLocationEvent.getType(), expectedContent);
         });
+    });
+
+    it("forwards multiple messages in chronological order", async () => {
+        mockPlatformPeg();
+        const secondMessage = mkMessage({
+            room: sourceRoom,
+            user: aliceId,
+            msg: "Second message",
+            event: true,
+            ts: 200,
+        });
+        const { container } = mountForwardDialog([defaultMessage, secondMessage]);
+
+        const sendButton = container.querySelector(".mx_ForwardList_sendButton")!;
+        await userEvent.click(sendButton);
+
+        expect(mockClient.sendEvent).toHaveBeenCalledTimes(2);
+        expect(mockClient.sendEvent.mock.calls[0]![2]).toEqual(
+            expect.objectContaining({ body: "Hello world!", msgtype: "m.text" }),
+        );
+        expect(mockClient.sendEvent.mock.calls[1]![2]).toEqual(
+            expect.objectContaining({ body: "Second message", msgtype: "m.text" }),
+        );
     });
 });

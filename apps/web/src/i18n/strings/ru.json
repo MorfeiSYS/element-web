@@ -1252,12 +1252,47 @@
     },
     "forward": {
         "filter_placeholder": "Поиск комнат или людей",
+        "forward_messages_title": {
+            "one": "Переслать %(count)s сообщение",
+            "other": "Переслать %(count)s сообщений",
+            "few": "Переслать %(count)s сообщения",
+            "many": "Переслать %(count)s сообщений"
+        },
         "message_preview_heading": "Просмотр сообщения",
+        "messages_preview_heading": {
+            "one": "Просмотр сообщения",
+            "other": "Просмотр сообщений (%(count)s)",
+            "few": "Просмотр сообщений (%(count)s)",
+            "many": "Просмотр сообщений (%(count)s)"
+        },
+        "messages_preview_overflow": {
+            "one": "и ещё %(count)s сообщение",
+            "other": "и ещё %(count)s сообщений",
+            "few": "и ещё %(count)s сообщения",
+            "many": "и ещё %(count)s сообщений"
+        },
         "no_perms_title": "У вас нет на это разрешения",
         "open_room": "Открыть комнату",
         "send_label": "Отправить",
         "sending": "Отправка",
         "sent": "Отправлено"
+    },
+    "forward_selection": {
+        "cancel": "Отменить выбор",
+        "forward_count": {
+            "one": "Переслать %(count)s сообщение",
+            "other": "Переслать %(count)s сообщений",
+            "few": "Переслать %(count)s сообщения",
+            "many": "Переслать %(count)s сообщений"
+        },
+        "select_messages": "Выбрать сообщения",
+        "selected_count": {
+            "one": "Выбрано: %(count)s",
+            "other": "Выбрано: %(count)s",
+            "few": "Выбрано: %(count)s",
+            "many": "Выбрано: %(count)s"
+        },
+        "toolbar_label": "Выбор сообщений"
     },
     "identity_server": {
         "change": "Изменить сервер идентификации",
@@ -3768,6 +3803,9 @@
         "error_some_files_too_large": "Некоторые файлы имеют <b>слишком большой размер</b>, чтобы их можно было загрузить. Лимит размера файла составляет %(limit)s.",
         "error_title": "Ошибка загрузки",
         "not_image": "Выбранный вами файл не является изображением.",
+        "caption_label": "Подпись",
+        "caption_placeholder": "Добавьте подпись (необязательно)",
+        "strip_metadata": "Удалить геопозицию и прочие метаданные",
         "title": "Загрузка файлов",
         "title_progress": "Загрузка файлов (%(current)s из %(total)s)",
         "upload_all_button": "Загрузить всё",

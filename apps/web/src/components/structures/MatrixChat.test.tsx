@@ -1142,7 +1142,7 @@ describe("<MatrixChat />", () => {
                     await waitFor(() => {
                         expect(defaultDispatcher.dispatch).toHaveBeenCalledWith({
                             action: Action.OpenForwardDialog,
-                            event: expect.any(MatrixEvent),
+                            events: [expect.any(MatrixEvent)],
                             permalinkCreator: null,
                         });
                     });
@@ -1152,7 +1152,7 @@ describe("<MatrixChat />", () => {
 
                     const payload = forwardCall?.[0];
 
-                    expect(payload!.event.getContent()).toEqual({
+                    expect(payload!.events[0]!.getContent()).toEqual({
                         msgtype: MatrixJs.MsgType.Text,
                         body: "Hello world",
                     });
@@ -1164,7 +1164,7 @@ describe("<MatrixChat />", () => {
                     await waitFor(() => {
                         expect(defaultDispatcher.dispatch).toHaveBeenCalledWith({
                             action: Action.OpenForwardDialog,
-                            event: expect.any(MatrixEvent),
+                            events: [expect.any(MatrixEvent)],
                             permalinkCreator: null,
                         });
                     });
@@ -1174,7 +1174,7 @@ describe("<MatrixChat />", () => {
 
                     const payload = forwardCall?.[0];
 
-                    expect(payload!.event.getContent()).toEqual({
+                    expect(payload!.events[0]!.getContent()).toEqual({
                         msgtype: MatrixJs.MsgType.Text,
                         format: "org.matrix.custom.html",
                         body: expect.stringContaining("Hello world"),
@@ -1192,7 +1192,7 @@ describe("<MatrixChat />", () => {
                     await waitFor(() => {
                         expect(defaultDispatcher.dispatch).toHaveBeenCalledWith({
                             action: Action.OpenForwardDialog,
-                            event: expect.any(MatrixEvent),
+                            events: [expect.any(MatrixEvent)],
                             permalinkCreator: null,
                         });
                     });
@@ -1202,7 +1202,7 @@ describe("<MatrixChat />", () => {
 
                     const payload = forwardCall?.[0];
 
-                    expect(payload!.event.getContent()).toEqual({
+                    expect(payload!.events[0]!.getContent()).toEqual({
                         msgtype: MatrixJs.MsgType.Text,
                         format: "org.matrix.custom.html",
                         body: "Hello *world*",
@@ -1220,7 +1220,7 @@ describe("<MatrixChat />", () => {
                     await waitFor(() => {
                         expect(defaultDispatcher.dispatch).toHaveBeenCalledWith({
                             action: Action.OpenForwardDialog,
-                            event: expect.any(MatrixEvent),
+                            events: [expect.any(MatrixEvent)],
                             permalinkCreator: null,
                         });
                     });
@@ -1230,7 +1230,7 @@ describe("<MatrixChat />", () => {
 
                     const payload = forwardCall?.[0];
 
-                    expect(payload!.event.getContent()).toEqual({
+                    expect(payload!.events[0]!.getContent()).toEqual({
                         msgtype: MatrixJs.MsgType.Text,
                         format: "org.matrix.custom.html",
                         body: "evil",

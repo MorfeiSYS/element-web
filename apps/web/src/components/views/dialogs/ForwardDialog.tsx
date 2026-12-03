@@ -67,20 +67,24 @@ import EditorModel from "../../../editor/model";
 
 const AVATAR_SIZE = 30;
 
+interface ForwardPayload {
+    type: string;
+    content: IContent;
+}
+
 interface IProps {
     matrixClient: MatrixClient;
-    // The event to forward
-    event: MatrixEvent;
+    /** Messages to forward, in chronological order. */
+    events: MatrixEvent[];
     // We need a permalink creator for the source room to pass through to EventTile
     // in case the event is a reply (even though the user can't get at the link)
-    permalinkCreator: RoomPermalinkCreator;
+    permalinkCreator: RoomPermalinkCreator | null;
     onFinished(this: void): void;
 }
 
-interface IEntryProps<K extends keyof TimelineEvents> {
+interface IEntryProps {
     room: Room;
-    type: K;
-    content: TimelineEvents[K];
+    forwards: ForwardPayload[];
     matrixClient: MatrixClient;
     onFinished(this: void, success: boolean): void;
 }
@@ -92,7 +96,7 @@ enum SendState {
     Failed,
 }
 
-const Entry: React.FC<IEntryProps<any>> = ({ room, type, content, matrixClient: cli, onFinished }) => {
+const Entry: React.FC<IEntryProps> = ({ room, forwards, matrixClient: cli, onFinished }) => {
     const [sendState, setSendState] = useState<SendState>(SendState.CanSend);
     const [onFocus, isActive, ref] = useRovingTabIndex<HTMLDivElement>();
 
@@ -108,7 +112,9 @@ const Entry: React.FC<IEntryProps<any>> = ({ room, type, content, matrixClient: 
     const send = async (): Promise<void> => {
         setSendState(SendState.Sending);
         try {
-            await cli.sendEvent(room.roomId, type, content);
+            for (const { type, content } of forwards) {
+                await cli.sendEvent(room.roomId, type, content);
+            }
             setSendState(SendState.Sent);
         } catch {
             setSendState(SendState.Failed);
@@ -250,38 +256,45 @@ const transformEvent = (event: MatrixEvent, cli: MatrixClient): { type: string; 
     return { type, content };
 };
 
-const ForwardDialog: React.FC<IProps> = ({ matrixClient: cli, event, permalinkCreator, onFinished }) => {
+const PREVIEW_LIMIT = 3;
+
+const ForwardDialog: React.FC<IProps> = ({ matrixClient: cli, events, permalinkCreator, onFinished }) => {
     const userId = cli.getSafeUserId();
     const [profileInfo, setProfileInfo] = useState<any>({});
     useEffect(() => {
         void cli.getProfileInfo(userId).then((info) => setProfileInfo(info));
     }, [cli, userId]);
 
-    const { type, content } = transformEvent(event, cli);
+    const forwards = useMemo(() => events.map((ev) => transformEvent(ev, cli)), [events, cli]);
 
-    // For the message preview we fake the sender as ourselves
-    const mockEvent = new MatrixEvent({
-        type: "m.room.message",
-        sender: userId,
-        content,
-        unsigned: {
-            age: 97,
-        },
-        event_id: "$9999999999999999999999999999999999999999999",
-        room_id: event.getRoomId(),
-        origin_server_ts: event.getTs(),
-    });
-    // Only the parts of the sender which the message preview renders
-    // oxlint-disable-next-line typescript/no-unsafe-class-instance-assignment
-    mockEvent.sender = {
-        name: profileInfo.displayname || userId,
-        rawDisplayName: profileInfo.displayname,
-        userId,
-        getAvatarUrl: (..._) => {
-            return avatarUrlForUser({ avatarUrl: profileInfo.avatar_url }, AVATAR_SIZE, AVATAR_SIZE, "crop");
-        },
-        getMxcAvatarUrl: () => profileInfo.avatar_url,
-    } as RoomMember;
+    const createMockEvent = (original: MatrixEvent, content: IContent): MatrixEvent => {
+        const mockEvent = new MatrixEvent({
+            type: "m.room.message",
+            sender: userId,
+            content,
+            unsigned: {
+                age: 97,
+            },
+            event_id: "$9999999999999999999999999999999999999999999",
+            room_id: original.getRoomId(),
+            origin_server_ts: original.getTs(),
+        });
+        // Only the parts of the sender which the message preview renders
+        // oxlint-disable-next-line typescript/no-unsafe-class-instance-assignment
+        mockEvent.sender = {
+            name: profileInfo.displayname || userId,
+            rawDisplayName: profileInfo.displayname,
+            userId,
+            getAvatarUrl: (..._) => {
+                return avatarUrlForUser({ avatarUrl: profileInfo.avatar_url }, AVATAR_SIZE, AVATAR_SIZE, "crop");
+            },
+            getMxcAvatarUrl: () => profileInfo.avatar_url,
+        } as RoomMember;
+        return mockEvent;
+    };
+
+    const previewSourceEvents = events.slice(0, PREVIEW_LIMIT);
+    const previewOverflowCount = events.length - previewSourceEvents.length;
 
     const [query, setQuery] = useState("");
     const lcQuery = query.toLowerCase();
@@ -333,30 +346,48 @@ const ForwardDialog: React.FC<IProps> = ({ matrixClient: cli, event, permalinkCr
         }
     };
 
+    const dialogTitle =
+        events.length === 1
+            ? _t("common|forward_message")
+            : _t("forward|forward_messages_title", { count: events.length });
+    const previewHeading =
+        events.length === 1
+            ? _t("forward|message_preview_heading")
+            : _t("forward|messages_preview_heading", { count: events.length });
+
     return (
         <BaseDialog
-            title={_t("common|forward_message")}
+            title={dialogTitle}
             className="mx_ForwardDialog"
             contentId="mx_ForwardList"
             onFinished={onFinished}
             fixedWidth={false}
         >
-            <h3>{_t("forward|message_preview_heading")}</h3>
-            <div
-                className={classnames("mx_ForwardDialog_preview", {
+            <h3>{previewHeading}</h3>
+            <AutoHideScrollbar
+                className={classnames("mx_AutoHideScrollbar mx_ForwardDialog_preview", {
                     mx_IRCLayout: previewLayout == Layout.IRC,
+                    mx_ForwardDialog_previewMulti: events.length > 1,
                 })}
             >
                 <EventPresentationContextProvider layout={previewLayout}>
-                    <EventTile
-                        mxEvent={mockEvent}
-                        layout={previewLayout}
-                        permalinkCreator={permalinkCreator}
-                        as="div"
-                        inhibitInteraction
-                    />
+                    {previewSourceEvents.map((original, index) => (
+                        <EventTile
+                            key={original.getId() ?? index}
+                            mxEvent={createMockEvent(original, forwards[index]!.content)}
+                            layout={previewLayout}
+                            permalinkCreator={permalinkCreator ?? undefined}
+                            as="div"
+                            inhibitInteraction
+                        />
+                    ))}
                 </EventPresentationContextProvider>
-            </div>
+                {previewOverflowCount > 0 && (
+                    <p className="mx_ForwardDialog_previewOverflow">
+                        {_t("forward|messages_preview_overflow", { count: previewOverflowCount })}
+                    </p>
+                )}
+            </AutoHideScrollbar>
             <hr />
             <RovingTabIndexProvider
                 handleUpDown
@@ -408,8 +439,7 @@ const ForwardDialog: React.FC<IProps> = ({ matrixClient: cli, event, permalinkCr
                                                     <Entry
                                                         key={room.roomId}
                                                         room={room}
-                                                        type={type}
-                                                        content={content}
+                                                        forwards={forwards}
                                                         matrixClient={cli}
                                                         onFinished={onFinished}
                                                     />

@@ -474,13 +474,14 @@ export default class ContentMessages {
             const file = okFiles[i];
             const loopPromiseBefore = promBefore;
 
+            let captionForFile: string | undefined;
             if (!uploadAll) {
                 const { finished } = Modal.createDialog(UploadConfirmDialog, {
                     file,
                     currentIndex: i,
                     totalFiles: okFiles.length,
                 });
-                const [shouldContinue, shouldUploadAll, shouldStripMetadata] = await finished;
+                const [shouldContinue, shouldUploadAll, shouldStripMetadata, caption] = await finished;
                 if (!shouldContinue) break;
                 if (shouldUploadAll) {
                     uploadAll = true;
@@ -488,6 +489,7 @@ export default class ContentMessages {
                 if (shouldStripMetadata !== undefined) {
                     stripMetadata = shouldStripMetadata;
                 }
+                captionForFile = caption;
             }
             sentFileTypes.push(file.type.split("/")[0]);
             // Capture the choice for this file, as the send may run after later dialogs have changed it.
@@ -504,6 +506,7 @@ export default class ContentMessages {
                         replyToEvent ?? undefined,
                         loopPromiseBefore,
                         stripThisFile,
+                        captionForFile,
                     ),
                 matrixClient,
             );
@@ -579,6 +582,7 @@ export default class ContentMessages {
         replyToEvent: MatrixEvent | undefined,
         promBefore?: Promise<any>,
         stripMetadata: boolean = SettingsStore.getValue("feature_strip_upload_metadata"),
+        caption?: string,
     ): Promise<void> {
         const fileName = file.name || _t("common|attachment");
         const content: Omit<MediaEventContent, "info"> & { info: Partial<MediaEventInfo> } = {
@@ -658,6 +662,15 @@ export default class ContentMessages {
                 }
             } else {
                 content.msgtype = MsgType.File;
+            }
+
+            const trimmedCaption = caption?.trim();
+            if (
+                trimmedCaption &&
+                (content.msgtype === MsgType.Image || content.msgtype === MsgType.Video)
+            ) {
+                content.filename = fileName;
+                content.body = trimmedCaption;
             }
 
             if (upload.cancelled) throw new UploadCanceledError();

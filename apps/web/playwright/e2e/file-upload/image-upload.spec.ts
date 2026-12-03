@@ -29,6 +29,19 @@ test.describe("Image Upload", () => {
         ).toBeVisible();
     });
 
+    test("should send an image with a caption from the upload dialog", async ({ page, app, request, user }) => {
+        await app.setComposerInputFiles("room", getSampleFilePath("riot.png"));
+        const dialog = page.locator(".mx_Dialog");
+        await dialog.getByPlaceholder("Add a caption (optional)").fill("Party time");
+        const send = page.waitForRequest(
+            (sendRequest) => sendRequest.method() === "PUT" && /\/send\/m\.room\.message\//.test(sendRequest.url()),
+        );
+        await dialog.getByRole("button", { name: "Upload" }).click();
+        const payload = (await (await send).postDataJSON()) as { body: string; filename?: string };
+        expect(payload.body).toBe("Party time");
+        expect(payload.filename).toBe("riot.png");
+    });
+
     test("should show image preview when uploading an image", { tag: "@screenshot" }, async ({ page, app }) => {
         await app.setComposerInputFiles("room", getSampleFilePath("riot.png"));
 

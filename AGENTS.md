@@ -19,6 +19,17 @@ A pnpm + nx monorepo (`element-web-monorepo`). Workspaces are `apps/*`, `package
 
 There is **no** top-level `playwright/` directory; `docs/playwright.md` uses paths relative to `apps/web`.
 
+## Documentation
+
+Canonical project documentation lives in [`docs/`](./docs/). Before architectural or workflow changes, check there
+rather than guessing from the tree alone. Common entry points:
+
+- MVVM: [docs/MVVM.md](./docs/MVVM.md)
+- Playwright e2e: [docs/playwright.md](./docs/playwright.md)
+- Other topics: browse [`docs/`](./docs/) or the VitePress site config under that folder
+
+Keep long guides in `docs/`; `AGENTS.md` only summarises what agents must not get wrong.
+
 ## Commands
 
 Run from the repo root unless stated otherwise.

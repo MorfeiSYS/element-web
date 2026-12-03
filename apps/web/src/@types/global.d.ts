@@ -90,6 +90,7 @@ declare global {
 
         mxContentMessages: ContentMessages;
         mxToastStore: ToastStore;
+        mxMessageForwardSelectionStore?: import("../stores/MessageForwardSelectionStore").MessageForwardSelectionStore;
         mxDeviceListener: DeviceListener;
         mxCallStatusListener: CallStatusListener;
         getRoomListStoreV3: () => RoomListStoreV3Class;

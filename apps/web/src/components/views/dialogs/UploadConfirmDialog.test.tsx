@@ -138,7 +138,7 @@ describe("<UploadConfirmDialog />", () => {
 
             expect(screen.queryByRole("checkbox")).toBeNull();
             await userEvent.click(screen.getByRole("button", { name: "Upload" }));
-            expect(onFinished).toHaveBeenCalledWith(true, false, undefined);
+            expect(onFinished).toHaveBeenCalledWith(true, false, undefined, "");
         });
 
         it.each([
@@ -160,7 +160,7 @@ describe("<UploadConfirmDialog />", () => {
             await userEvent.click(checkbox());
             await userEvent.click(screen.getByRole("button", { name: "Upload" }));
 
-            expect(onFinished).toHaveBeenCalledWith(true, false, false);
+            expect(onFinished).toHaveBeenCalledWith(true, false, false, "");
         });
 
         it("passes on the choice when uploading all files", async () => {
@@ -169,7 +169,17 @@ describe("<UploadConfirmDialog />", () => {
 
             await userEvent.click(screen.getByRole("button", { name: "Upload all" }));
 
-            expect(onFinished).toHaveBeenCalledWith(true, true, true);
+            expect(onFinished).toHaveBeenCalledWith(true, true, true, "");
         });
+    });
+
+    it("should pass the image caption when uploading", async () => {
+        const onFinished = vi.fn();
+        render(<UploadConfirmDialog file={image()} onFinished={onFinished} />);
+
+        await userEvent.type(screen.getByPlaceholderText("Add a caption (optional)"), "Sunset");
+        await userEvent.click(screen.getByRole("button", { name: "Upload" }));
+
+        expect(onFinished).toHaveBeenCalledWith(true, false, true, "Sunset");
     });
 });

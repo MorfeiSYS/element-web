@@ -98,6 +98,8 @@ import { type IOpts } from "../../createRoom";
 import EditorStateTransfer from "../../utils/EditorStateTransfer";
 import ErrorDialog from "../views/dialogs/ErrorDialog";
 import UploadBar from "./UploadBar";
+import { MessageForwardSelectionBar } from "../views/rooms/MessageForwardSelectionBar";
+import { MessageForwardSelectionStore } from "../../stores/MessageForwardSelectionStore";
 import MessageComposer from "../views/rooms/MessageComposer";
 import JumpToBottomButton from "../views/rooms/JumpToBottomButton";
 import TopUnreadMessagesBar from "../views/rooms/TopUnreadMessagesBar";
@@ -1060,7 +1062,11 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
         return hasPropsDiff || hasStateDiff;
     }
 
-    public componentDidUpdate(): void {
+    public componentDidUpdate(prevProps: RoomViewProps, prevState: IRoomState): void {
+        if (prevState.roomId && this.state.roomId && prevState.roomId !== this.state.roomId) {
+            MessageForwardSelectionStore.sharedInstance().clear();
+        }
+
         // Note: We check the ref here with a flag because componentDidMount, despite
         // documentation, does not define our messagePanel ref. It looks like our spinner
         // in render() prevents the ref from being set on first mount, so we try and
@@ -2776,6 +2782,12 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
                             >
                                 {!this.props.hideHeader && (
                                     <RoomHeader room={this.state.room} extraButtons={<>{extraButtons}</>} />
+                                )}
+                                {!this.props.hideHeader && this.permalinkCreator && (
+                                    <MessageForwardSelectionBar
+                                        roomId={this.state.room.roomId}
+                                        permalinkCreator={this.permalinkCreator}
+                                    />
                                 )}
                                 {mainSplitBody}
                             </div>

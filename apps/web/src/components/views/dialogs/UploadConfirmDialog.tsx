@@ -38,7 +38,12 @@ interface IProps {
      * if `uploadAll` is set. It is undefined if no choice was offered, because the labs feature is disabled or
      * metadata can't be removed from this type of file.
      */
-    onFinished: (uploadConfirmed: boolean, uploadAll?: boolean, stripMetadata?: boolean) => void;
+  onFinished: (
+        uploadConfirmed: boolean,
+        uploadAll?: boolean,
+        stripMetadata?: boolean,
+        caption?: string,
+    ) => void;
 }
 
 const previewableFormats = ["video", "audio", "image"];
@@ -115,7 +120,9 @@ export default function UploadConfirmDialog({
 }: IProps): JSX.Element {
     const vm = useCreateAutoDisposedViewModel(() => new UploadPreviewViewModel(file));
     const offerMetadataChoice = useFeatureEnabled("feature_strip_upload_metadata") && canStripFileMetadata(file.type);
+    const supportsCaption = file.type.startsWith("image/") || file.type.startsWith("video/");
     const [stripMetadata, setStripMetadata] = useState(true);
+    const [caption, setCaption] = useState("");
 
     let title: string;
     if (totalFiles > 1 && currentIndex !== undefined) {
@@ -132,12 +139,22 @@ export default function UploadConfirmDialog({
     }, [onFinished]);
 
     const onUploadClick = useCallback((): void => {
-        onFinished(true, false, offerMetadataChoice ? stripMetadata : undefined);
-    }, [onFinished, offerMetadataChoice, stripMetadata]);
+        onFinished(
+            true,
+            false,
+            offerMetadataChoice ? stripMetadata : undefined,
+            supportsCaption ? caption : undefined,
+        );
+    }, [onFinished, offerMetadataChoice, stripMetadata, supportsCaption, caption]);
 
     const onUploadAllClick = useCallback((): void => {
-        onFinished(true, true, offerMetadataChoice ? stripMetadata : undefined);
-    }, [onFinished, offerMetadataChoice, stripMetadata]);
+        onFinished(
+            true,
+            true,
+            offerMetadataChoice ? stripMetadata : undefined,
+            supportsCaption ? caption : undefined,
+        );
+    }, [onFinished, offerMetadataChoice, stripMetadata, supportsCaption, caption]);
 
     let uploadAllButton: JSX.Element | undefined;
     if (currentIndex + 1 < totalFiles) {
@@ -162,6 +179,18 @@ export default function UploadConfirmDialog({
                         <MediaPreviewGroupPreview vm={vm} />
                     </div>
                 </div>
+                {supportsCaption && (
+                    <label className="mx_UploadConfirmDialog_caption">
+                        <span className="mx_UploadConfirmDialog_captionLabel">{_t("upload_file|caption_label")}</span>
+                        <textarea
+                            className="mx_UploadConfirmDialog_captionInput"
+                            value={caption}
+                            onChange={(e) => setCaption(e.target.value)}
+                            placeholder={_t("upload_file|caption_placeholder")}
+                            rows={3}
+                        />
+                    </label>
+                )}
                 {offerMetadataChoice && (
                     <StyledCheckbox
                         className="mx_UploadConfirmDialog_stripMetadata"

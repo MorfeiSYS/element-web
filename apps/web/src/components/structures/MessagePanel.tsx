@@ -23,6 +23,7 @@ import EventTile, {
     type IReadReceiptProps,
     type UnwrappedEventTile,
 } from "../views/rooms/EventTile";
+import { EventTileForwardSelectionWrap } from "../views/rooms/EventTileForwardSelectionWrap";
 import IRCTimelineProfileResizer from "../views/elements/IRCTimelineProfileResizer";
 import defaultDispatcher from "../../dispatcher/dispatcher";
 import type LegacyCallEventGrouper from "./LegacyCallEventGrouper";
@@ -785,9 +786,8 @@ export default class MessagePanel extends React.Component<IProps, IState> {
 
         const callEventGrouper = this.props.callEventGroupers.get(mxEv.getContent().call_id);
         // use txnId as key if available so that we don't remount during sending
-        ret.push(
+        const eventTile = (
             <EventTile
-                key={mxEv.getTxnId() || eventId}
                 as="li"
                 ref={this.collectEventTile.bind(this, eventId)}
                 alwaysShowTimestamps={this.props.alwaysShowTimestamps}
@@ -815,7 +815,12 @@ export default class MessagePanel extends React.Component<IProps, IState> {
                 showReadReceipts={this.props.showReadReceipts}
                 callEventGrouper={callEventGrouper}
                 hideSender={this.state.hideSender}
-            />,
+            />
+        );
+        ret.push(
+            <EventTileForwardSelectionWrap key={mxEv.getTxnId() || eventId} mxEvent={mxEv}>
+                {eventTile}
+            </EventTileForwardSelectionWrap>,
         );
 
         return ret;

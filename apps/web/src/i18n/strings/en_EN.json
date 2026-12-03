@@ -1284,12 +1284,37 @@
     },
     "forward": {
         "filter_placeholder": "Search for rooms or people",
+        "forward_messages_title": {
+            "one": "Forward %(count)s message",
+            "other": "Forward %(count)s messages"
+        },
         "message_preview_heading": "Message preview",
+        "messages_preview_heading": {
+            "one": "Message preview",
+            "other": "Message previews (%(count)s)"
+        },
+        "messages_preview_overflow": {
+            "one": "and %(count)s more message",
+            "other": "and %(count)s more messages"
+        },
         "no_perms_title": "You don't have permission to do this",
         "open_room": "Open room",
         "send_label": "Send",
         "sending": "Sending",
         "sent": "Sent"
+    },
+    "forward_selection": {
+        "cancel": "Cancel selection",
+        "forward_count": {
+            "one": "Forward %(count)s message",
+            "other": "Forward %(count)s messages"
+        },
+        "select_messages": "Select messages",
+        "selected_count": {
+            "one": "%(count)s selected",
+            "other": "%(count)s selected"
+        },
+        "toolbar_label": "Message selection"
     },
     "identity_server": {
         "change": "Change identity server",
@@ -3844,6 +3869,8 @@
         "error_some_files_too_large": "Some files are <b>too large</b> to be uploaded. The file size limit is %(limit)s.",
         "error_title": "Upload Error",
         "not_image": "The file you have chosen is not a valid image file.",
+        "caption_label": "Caption",
+        "caption_placeholder": "Add a caption (optional)",
         "strip_metadata": "Remove location and other metadata",
         "title": "Upload files",
         "title_progress": "Upload files (%(current)s of %(total)s)",

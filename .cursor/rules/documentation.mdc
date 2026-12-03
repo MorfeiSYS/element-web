@@ -1,0 +1,10 @@
+---
+description: Project documentation location and usage for AI agents
+alwaysApply: true
+---
+
+# Documentation
+
+Canonical documentation for this repository is in [`docs/`](../../docs/) at the repo root.
+
+When you need architecture, testing, or workflow detail, read the relevant file under `docs/` (e.g. `docs/MVVM.md`, `docs/playwright.md`) instead of inferring from code alone. See also [AGENTS.md](../../AGENTS.md) for agent-specific summaries.

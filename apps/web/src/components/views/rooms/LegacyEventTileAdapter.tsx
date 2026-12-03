@@ -10,6 +10,7 @@ import type { EventSendState } from "@element-hq/web-shared-components";
 
 import { EventStatus, type MatrixEvent } from "matrix-js-sdk/src/matrix";
 import EventTile, { type GetRelationsForEvent, type IReadReceiptProps } from "./EventTile";
+import { EventTileForwardSelectionWrap } from "./EventTileForwardSelectionWrap";
 import type { Layout } from "../../../settings/enums/Layout";
 import type { IReadReceiptPosition } from "./ReadReceiptMarker";
 import type { RoomPermalinkCreator } from "../../../utils/permalinks/Permalinks";
@@ -75,7 +76,7 @@ const EVENT_STATUS: Record<EventSendState, EventStatus> = {
  * renderItem implementation returns `<LegacyEventTileAdapter {...rowProps} />`.
  */
 export function LegacyEventTileAdapter(props: Readonly<LegacyEventTileAdapterProps>): JSX.Element {
-    return (
+    const tile = (
         <EventTile
             // The shared TimelineView wraps each row in its own semantic <li>, so
             // the tile itself renders as a <div> to avoid a nested list item.
@@ -105,4 +106,5 @@ export function LegacyEventTileAdapter(props: Readonly<LegacyEventTileAdapterPro
             compactReplyPreview={true}
         />
     );
+    return <EventTileForwardSelectionWrap mxEvent={props.mxEvent}>{tile}</EventTileForwardSelectionWrap>;
 }

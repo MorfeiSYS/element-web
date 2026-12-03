@@ -133,6 +133,21 @@ describe("ContentMessages", () => {
             );
         });
 
+        it("should attach a caption to image uploads when provided", async () => {
+            vi.mocked(client.uploadContent).mockResolvedValue({ content_uri: "mxc://server/file" });
+            const file = new File([], "photo.jpg", { type: "image/jpeg" });
+            await contentMessages.sendContentToRoom(file, roomId, undefined, client, undefined, undefined, false, "Hello");
+            expect(client.sendMessage).toHaveBeenCalledWith(
+                roomId,
+                null,
+                expect.objectContaining({
+                    msgtype: "m.image",
+                    filename: "photo.jpg",
+                    body: "Hello",
+                }),
+            );
+        });
+
         it("should use m.image for PNG files which cannot be parsed but successfully thumbnail", async () => {
             vi.mocked(client.uploadContent).mockResolvedValue({ content_uri: "mxc://server/file" });
             const file = new File([], "fileName", { type: "image/png" });
@@ -573,7 +588,7 @@ describe("sendContentListToRoom analytics", () => {
         // Automatically continue through the per-file confirmation dialog.
         vi.spyOn(Modal, "createDialog").mockImplementation((component: unknown, ...rest: any[]) => {
             if (component === UploadConfirmDialog) {
-                return { finished: Promise.resolve([true, false]) } as any;
+                return { finished: Promise.resolve([true, false, undefined, undefined]) } as any;
             }
             // Any other dialog (e.g. the fetching-media-config spinner) never resolves on its own.
             return { finished: new Promise(() => {}), close: vi.fn() } as any;
@@ -643,7 +658,7 @@ describe("sendContentListToRoom metadata choice", () => {
     let contentMessages: ContentMessages;
 
     /** Answers each upload dialog in turn with the given results. */
-    function answerDialogs(...results: [boolean, boolean, boolean | undefined][]): void {
+    function answerDialogs(...results: [boolean, boolean, boolean | undefined, string | undefined][]): void {
         vi.spyOn(Modal, "createDialog").mockImplementation((component: unknown) => {
             if (component === UploadConfirmDialog) {
                 return { finished: Promise.resolve(results.shift()) } as any;
@@ -678,26 +693,41 @@ describe("sendContentListToRoom metadata choice", () => {
     ];
 
     it("passes the choice made for each file", async () => {
-        answerDialogs([true, false, false], [true, false, true]);
+        answerDialogs([true, false, false, undefined], [true, false, true, undefined]);
         await contentMessages.sendContentListToRoom(files(), roomId, undefined, undefined, client);
         expect(stripMetadataArguments()).toEqual([false, true]);
     });
 
     it("applies the last choice to files sent with Upload all", async () => {
-        answerDialogs([true, true, false]);
+        answerDialogs([true, true, false, undefined]);
         await contentMessages.sendContentListToRoom(files(), roomId, undefined, undefined, client);
         expect(stripMetadataArguments()).toEqual([false, false]);
     });
 
+    it("passes the caption from the upload dialog to sendContentToRoom", async () => {
+        answerDialogs([true, false, true, "Подпись"]);
+        await contentMessages.sendContentListToRoom([files()[0]!], roomId, undefined, undefined, client);
+        expect(contentMessages.sendContentToRoom).toHaveBeenCalledWith(
+            expect.any(File),
+            roomId,
+            undefined,
+            client,
+            undefined,
+            expect.anything(),
+            true,
+            "Подпись",
+        );
+    });
+
     it("does not remove metadata when the dialog offers no choice and the labs feature is disabled", async () => {
-        answerDialogs([true, false, undefined], [true, false, undefined]);
+        answerDialogs([true, false, undefined, undefined], [true, false, undefined, undefined]);
         await contentMessages.sendContentListToRoom(files(), roomId, undefined, undefined, client);
         expect(stripMetadataArguments()).toEqual([false, false]);
     });
 
     it("removes metadata when the dialog offers no choice and the labs feature is enabled", async () => {
         await SettingsStore.setValue("feature_strip_upload_metadata", null, SettingLevel.DEVICE, true);
-        answerDialogs([true, false, undefined], [true, false, undefined]);
+        answerDialogs([true, false, undefined, undefined], [true, false, undefined, undefined]);
         await contentMessages.sendContentListToRoom(files(), roomId, undefined, undefined, client);
         expect(stripMetadataArguments()).toEqual([true, true]);
     });

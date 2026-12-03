@@ -182,7 +182,7 @@ describe("<PinnedEventTile />", () => {
         await userEvent.click(screen.getByRole("menuitem", { name: "Forward" }));
         expect(dis.dispatch).toHaveBeenCalledWith({
             action: Action.OpenForwardDialog,
-            event: getForwardableEvent(pinEvent, mockClient),
+            events: [getForwardableEvent(pinEvent, mockClient)!],
             permalinkCreator: permalinkCreator,
         });
     });
