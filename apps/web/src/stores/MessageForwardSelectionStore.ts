@@ -5,15 +5,20 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-// oxlint-disable-next-line no-restricted-imports
-import EventEmitter from "events";
-import { type MatrixClient, type MatrixEvent } from "matrix-js-sdk/src/matrix";
+import { type MatrixClient, type MatrixEvent, TypedEventEmitter } from "matrix-js-sdk/src/matrix";
 
 import { getForwardableEvent } from "../events/forward/getForwardableEvent";
 
 export const MessageForwardSelectionStoreEvent = {
     Update: "update",
 } as const;
+
+type MessageForwardSelectionStoreEvents =
+    (typeof MessageForwardSelectionStoreEvent)[keyof typeof MessageForwardSelectionStoreEvent];
+
+type EventHandlerMap = {
+    [MessageForwardSelectionStoreEvent.Update]: () => void;
+};
 
 export interface MessageForwardSelectionSnapshot {
     active: boolean;
@@ -24,7 +29,10 @@ export interface MessageForwardSelectionSnapshot {
 /**
  * Holds multi-message forward selection for the active room timeline.
  */
-export class MessageForwardSelectionStore extends EventEmitter {
+export class MessageForwardSelectionStore extends TypedEventEmitter<
+    MessageForwardSelectionStoreEvents,
+    EventHandlerMap
+> {
     private roomId: string | null = null;
     private active = false;
     /** Forwardable events keyed by event id. */

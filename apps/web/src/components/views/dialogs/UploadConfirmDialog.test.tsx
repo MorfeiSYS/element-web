@@ -59,6 +59,7 @@ function mockMediaElement(element: HTMLElement): void {
 }
 
 describe("<UploadConfirmDialog />", () => {
+    const image = (): File => new File(["image"], "image.jpg", { type: "image/jpeg" });
     const originalImage = window.Image;
     const createElement = document.createElement.bind(document);
 
@@ -116,7 +117,6 @@ describe("<UploadConfirmDialog />", () => {
     });
 
     describe("metadata option", () => {
-        const image = (): File => new File(["image"], "image.jpg", { type: "image/jpeg" });
         const checkbox = (): HTMLElement =>
             screen.getByRole("checkbox", { name: "Remove location and other metadata" });
 

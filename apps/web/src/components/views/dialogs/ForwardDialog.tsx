@@ -68,7 +68,7 @@ import EditorModel from "../../../editor/model";
 const AVATAR_SIZE = 30;
 
 interface ForwardPayload {
-    type: string;
+    type: keyof TimelineEvents;
     content: IContent;
 }
 
@@ -113,7 +113,7 @@ const Entry: React.FC<IEntryProps> = ({ room, forwards, matrixClient: cli, onFin
         setSendState(SendState.Sending);
         try {
             for (const { type, content } of forwards) {
-                await cli.sendEvent(room.roomId, type, content);
+                await cli.sendEvent(room.roomId, type, content as TimelineEvents[keyof TimelineEvents]);
             }
             setSendState(SendState.Sent);
         } catch {
@@ -207,7 +207,7 @@ const Entry: React.FC<IEntryProps> = ({ room, forwards, matrixClient: cli, onFin
  * @param cli - The MatrixClient (used for recalculation of mentions).
  * @returns The transformed event type and content.
  */
-const transformEvent = (event: MatrixEvent, cli: MatrixClient): { type: string; content: IContent } => {
+const transformEvent = (event: MatrixEvent, cli: MatrixClient): ForwardPayload => {
     const {
         "m.relates_to": _, // strip relations - in future we will attach a relation pointing at the original event
         // We're taking a shallow copy here to avoid https://github.com/vector-im/element-web/issues/10924
@@ -215,7 +215,7 @@ const transformEvent = (event: MatrixEvent, cli: MatrixClient): { type: string; 
     } = event.getContent();
 
     // beacon pulses get transformed into static locations on forward
-    const type = M_BEACON.matches(event.getType()) ? EventType.RoomMessage : event.getType();
+    const type = (M_BEACON.matches(event.getType()) ? EventType.RoomMessage : event.getType()) as keyof TimelineEvents;
 
     // self location shares should have their description removed
     // and become 'pin' share type

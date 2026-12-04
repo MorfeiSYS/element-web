@@ -1,5 +1,6 @@
 ## MorfeiSYS fork — v1.12.32
 
+- Fix TypeScript for multi-message forward selection (`MessageForwardSelectionStore`, `ForwardDialog`, upload caption test, Playwright forward-selection spec).
 - Desktop: GitHub Releases auto-update (`update_github_repo: MorfeiSYS/element-web`) and `morfei/release` config.
 - Build: `pnpm build:desktop-release` stages flat assets (`*-win32-*-full.nupkg`, MSI, Setup.exe, `element-v*.tar.gz`).
 - Fetch: web tarballs default to MorfeiSYS/element-web (`ELEMENT_WEB_RELEASES_PREFIX` to override).

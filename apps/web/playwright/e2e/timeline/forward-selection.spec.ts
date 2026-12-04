@@ -11,12 +11,12 @@ test.describe("Multi-message forward selection", () => {
     });
 
     test("forwards two selected messages to another room", async ({ page, app }) => {
-        await app.client.createRoom({ name: "Source Room" });
+        const sourceRoomId = await app.client.createRoom({ name: "Source Room" });
         await app.client.createRoom({ name: "Destination" });
         await app.viewRoomByName("Source Room");
 
-        await app.composerPlainTextMessage("room", "First");
-        await app.composerPlainTextMessage("room", "Second");
+        await app.client.sendMessage(sourceRoomId, "First");
+        await app.client.sendMessage(sourceRoomId, "Second");
 
         const timeline = page.locator(".mx_RoomView_messagePanel, .mx_Timeline");
         await expect(timeline.getByText("First", { exact: true })).toBeVisible();
